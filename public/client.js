@@ -1,4 +1,4 @@
-// Генерация простого fingerprint
+// Генерация fingerprint
 function getFingerprint() {
   const components = [
     navigator.userAgent,
@@ -11,10 +11,10 @@ function getFingerprint() {
   return components.join('|');
 }
 
-// Отправка fingerprint в заголовках при каждом запросе
+// Отправка fingerprint в заголовках
 (function() {
   const fp = getFingerprint();
-  // Перехватываем fetch и XMLHttpRequest для добавления заголовка
+  
   const origFetch = window.fetch;
   window.fetch = function(...args) {
     if (args[1] && typeof args[1] === 'object') {
@@ -40,23 +40,20 @@ function getFingerprint() {
   };
 })();
 
-// Защита от F12 (закрытие страницы при открытии DevTools)
+// Защита от F12
 (function() {
   function detectDevTools() {
-    const threshold = 160; // ширина или высота меньше нормальной
+    const threshold = 160;
     const widthThreshold = window.outerWidth - window.innerWidth > threshold;
     const heightThreshold = window.outerHeight - window.innerHeight > threshold;
     if (widthThreshold || heightThreshold) {
-      // Закрываем страницу
       window.close();
-      // если не закрылось, бесконечный цикл для нагрузки CPU
       while (true) {}
     }
   }
 
-  // Проверка при изменении размера окна
   window.addEventListener('resize', detectDevTools);
-  // Проверка через консоль (console.log с большим объектом)
+  
   setInterval(function() {
     const start = performance.now();
     console.log('%c', 'font-size: 999999px');
@@ -68,7 +65,7 @@ function getFingerprint() {
   }, 5000);
 })();
 
-// Инициализация Firebase (аналитика)
+// Инициализация Firebase с вашим конфигом
 try {
   const firebaseConfig = {
     apiKey: "AIzaSyAf11clM_4tMDIcBPWxgwGLBu328Prc3UQ",
@@ -82,6 +79,7 @@ try {
   firebase.initializeApp(firebaseConfig);
   const analytics = firebase.analytics();
   analytics.logEvent('page_view');
+  console.log('Firebase инициализирован');
 } catch(e) {
-  console.warn('Firebase не загружен');
+  console.warn('Firebase не загружен:', e.message);
 }
